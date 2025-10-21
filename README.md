@@ -10,11 +10,11 @@ Pruning**, providing both challenge and fun for players.
 
 ## 🧩 Key Features
 
--   🖥️ Modern and intuitive **user interface**.\
--   🤖 **Player vs Computer** mode with intelligent AI.\
--   ⚙️ **Minimax + Alpha-Beta Pruning** for efficient move calculation.\
--   ✅ Full **move validation** and alternating turns.\
--   🎵 Smooth animations and **sound effects**.\
+-   🖥️ Modern and intuitive **user interface**.
+-   🤖 **Player vs Computer** mode with intelligent AI.
+-   ⚙️ **Minimax + Alpha-Beta Pruning** for efficient move calculation.
+-   ✅ Full **move validation** and alternating turns.
+-   🎵 Smooth animations and **sound effects**.
 -   🔧 Easy to **extend, customize, or integrate** into other projects.
 
 ------------------------------------------------------------------------
@@ -30,10 +30,10 @@ Pruning**, providing both challenge and fun for players.
     ```
 
 2.  Open the project in your favorite Java IDE (IntelliJ IDEA, Eclipse,
-    VS Code, etc.).\
+    VS Code, etc.).
 
 3.  **Build with Maven** or simply **run `ChessGame.java`** from the
-    `src/main/java/com/` directory.\
+    `src/main/java/com/` directory.
 
 4.  Choose a game mode and start playing!
 
@@ -42,9 +42,9 @@ Pruning**, providing both challenge and fun for players.
 ### **Way 2 -- Download the executable (.exe)**
 
 1.  Go to the
-    **[Releases](https://github.com/%3Cyour-username%3E/Java-Chess-Game/releases)**
-    page.\
-2.  Download the latest **`.exe` version** of the game.\
+    **[Releases](https://github.com/halwins/Java-Chess-Game/releases)**
+    page.
+2.  Download the latest **`.exe` version** of the game.
 3.  Double-click the file to launch and enjoy playing instantly --- **no
     setup required**.
 
@@ -66,8 +66,8 @@ Pruning**, providing both challenge and fun for players.
 
 ## ⚙️ System Requirements
 
--   **Java JDK 8 or higher**\
--   **Maven** (optional, for building from source)\
+-   **Java JDK 8 or higher**
+-   **Maven** (optional, for building from source)
 -   **Windows** (for `.exe` build; use `.jar` on other OS)
 
 ------------------------------------------------------------------------
@@ -81,5 +81,5 @@ Feedback, bug reports, and new feature suggestions are always welcome!
 ## 📬 Contact
 
 For any inquiries, suggestions, or collaboration opportunities, feel
-free to contact via email:\
+free to contact via email:
 **📧 minhduc.fwrks@gmail.com**
