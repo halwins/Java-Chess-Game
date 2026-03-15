@@ -6,6 +6,7 @@ import java.util.Vector;
 public class BoardState {
     public static final int BOARD_SIZE = 8;
     private Vector<Piece> pieces = new Vector<>();
+    private Position enPassantTarget = null;
 
     public BoardState() {
         initialize();
@@ -71,6 +72,14 @@ public class BoardState {
 
     public void removePiece(Piece p) {
         pieces.remove(p);
+    }
+
+    public Position getEnPassantTarget() {
+        return enPassantTarget;
+    }
+
+    public void setEnPassantTarget(Position target) {
+        this.enPassantTarget = target;
     }
 
     public boolean isInCheck(boolean isWhite) {
@@ -181,9 +190,11 @@ public class BoardState {
 
             if (pCopy != null) {
                 pCopy.setValue(p.getValue());
+                pCopy.setHasMoved(p.getHasMoved());
                 copy.addPiece(pCopy);
             }
         }
+        copy.enPassantTarget = this.enPassantTarget;
         return copy;
     }
 

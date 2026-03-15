@@ -73,6 +73,7 @@ public class GameController {
         Position secondaryFrom;
         Position secondaryTo;
         boolean wasSecondaryFirstMove;  // Store rook hasMoved status
+        boolean enPassant;  // For en passant capture
 
         MoveRecord(Piece movedPiece, Position fromPos, Position toPos,
                    Piece capturedPiece, boolean wasWhiteTurn) {
@@ -207,8 +208,19 @@ public class GameController {
         Piece captured = board.getPieceAt(target);
         boolean isWhite = piece.isWhite();
 
+        // En passant: the captured pawn is beside us, not at the target
+        Piece enPassantCaptured = null;
+        if (piece instanceof Pawn && captured == null && origin.col != target.col) {
+            Position epPawnPos = new Position(target.col, origin.row);
+            Piece epPawn = board.getPieceAt(epPawnPos);
+            if (epPawn instanceof Pawn && epPawn.isWhite() != piece.isWhite()) {
+                enPassantCaptured = epPawn;
+            }
+        }
+
         board.removePiece(piece);
         if (captured != null) board.removePiece(captured);
+        if (enPassantCaptured != null) board.removePiece(enPassantCaptured);
         piece.setPosition(target);
         board.addPiece(piece);
 
@@ -218,6 +230,7 @@ public class GameController {
         piece.setPosition(origin);
         board.addPiece(piece);
         if (captured != null) board.addPiece(captured);
+        if (enPassantCaptured != null) board.addPiece(enPassantCaptured);
 
         return safe;
     }
@@ -279,30 +292,51 @@ public class GameController {
     
     private void movePiece(Piece piece, Position dest, Piece capturedPiece) {
         Position from = piece.getPosition();
+
+        // En passant: pawn moves diagonally to empty square
+        boolean isEnPassant = false;
+        Piece enPassantCaptured = null;
+        if (piece instanceof Pawn && capturedPiece == null
+                && from.col != dest.col) {
+            // Diagonal move to empty square means en passant
+            Position capturedPawnPos = new Position(dest.col, from.row);
+            enPassantCaptured = board.getPieceAt(capturedPawnPos);
+            if (enPassantCaptured instanceof Pawn
+                    && enPassantCaptured.isWhite() != piece.isWhite()) {
+                isEnPassant = true;
+                capturedPiece = enPassantCaptured;
+            }
+        }
+
         MoveRecord record = new MoveRecord(piece, from, dest, capturedPiece, whiteTurn);
+        record.enPassant = isEnPassant;
 
         if (capturedPiece != null && capturedPiece.isWhite() != piece.isWhite()) {
             board.removePiece(capturedPiece);
-            logger.logInfof("%s captured %s at %s", piece.getName(), capturedPiece.getName(), dest);
+            logger.logInfof("%s captured %s at %s%s", piece.getName(),
+                    capturedPiece.getName(), dest,
+                    isEnPassant ? " (en passant)" : "");
         }
 
         if (piece instanceof King && !piece.getHasMoved()) {
             int colDiff = dest.col - from.col;
             if (Math.abs(colDiff) == 2 && dest.row == from.row) {
                 handleCastling((King) piece, record, colDiff);
-            } else if (capturedPiece instanceof Rook && capturedPiece.isWhite() == piece.isWhite() && !capturedPiece.getHasMoved()) {
-                int direction = (dest.col - from.col) > 0 ? 1 : -1;
-                int kingDestCol = from.col + 2 * direction;
-                Position kingDest = new Position(kingDestCol, from.row);
-                record = new MoveRecord(piece, from, kingDest, null, whiteTurn);
-                handleCastling((King) piece, record, 2 * direction);
             } else {
                 performMove(piece, dest);
             }
         } else {
             performMove(piece, dest);
         }
-        
+
+        // Set en passant target when pawn moves two squares
+        if (piece instanceof Pawn && Math.abs(dest.row - from.row) == 2) {
+            int epRow = (from.row + dest.row) / 2;
+            board.setEnPassantTarget(new Position(dest.col, epRow));
+        } else {
+            board.setEnPassantTarget(null);
+        }
+
         if (piece instanceof Pawn) {
             checkPawnPromotion((Pawn) piece, dest);
         }
@@ -599,7 +633,13 @@ public class GameController {
         performMove(move.movedPiece, move.fromPos);
         move.movedPiece.setHasMoved(!move.wasPieceFirstMove);
 
-        if (move.capturedPiece != null) board.addPiece(move.capturedPiece);
+        if (move.capturedPiece != null) {
+            if (move.enPassant) {
+                // En passant: restore captured pawn to its original position (same row as moving pawn's origin)
+                move.capturedPiece.setPosition(new Position(move.toPos.col, move.fromPos.row));
+            }
+            board.addPiece(move.capturedPiece);
+        }
 
         whiteTurn = move.wasWhiteTurn;
         gameOver = false;
