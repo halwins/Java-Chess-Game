@@ -71,6 +71,14 @@ public class Pawn extends Piece {
             }
         }
 
+        // En passant
+        Position enPassantTarget = board.getEnPassantTarget();
+        if (enPassantTarget != null) {
+            if (enPassantTarget.equals(diagLeft) || enPassantTarget.equals(diagRight)) {
+                possibleMoves.add(enPassantTarget);
+            }
+        }
+
         return possibleMoves;
     }
     

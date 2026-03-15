@@ -117,10 +117,32 @@ public class Minimax {
         Vector<Move> moves = new Vector<>();
         for (Piece piece : board.getPieces(isWhite)) {
             for (Position pos : piece.getPossibleMoves(board)) {
-                moves.add(new Move(piece, piece.getPosition(), pos));
+                // Only include moves that don't leave own king in check
+                if (isMoveLegal(board, piece, pos, isWhite)) {
+                    moves.add(new Move(piece, piece.getPosition(), pos));
+                }
             }
         }
         return moves;
+    }
+
+    private boolean isMoveLegal(BoardState board, Piece piece, Position target, boolean isWhite) {
+        Position origin = piece.getPosition();
+        Piece captured = board.getPieceAt(target);
+
+        board.removePiece(piece);
+        if (captured != null) board.removePiece(captured);
+        piece.setPosition(target);
+        board.addPiece(piece);
+
+        boolean legal = !board.isInCheck(isWhite);
+
+        board.removePiece(piece);
+        piece.setPosition(origin);
+        board.addPiece(piece);
+        if (captured != null) board.addPiece(captured);
+
+        return legal;
     }
 
     /**
